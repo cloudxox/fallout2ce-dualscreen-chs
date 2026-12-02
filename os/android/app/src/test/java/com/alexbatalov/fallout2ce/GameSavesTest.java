@@ -330,6 +330,10 @@ public class GameSavesTest {
         assertEquals("windows-1251", GameSaves.gameCharset("windows-1251", "english").name());
         assertEquals("windows-1251", GameSaves.gameCharset("", "Russian").name());
         assertEquals("windows-1250", GameSaves.gameCharset("", "polish").name());
+        assertEquals("GBK", GameSaves.gameCharset("", "chinese").name());
+        assertEquals("GBK", GameSaves.gameCharset("", "chs").name());
+        assertEquals("Big5", GameSaves.gameCharset("", "cht").name());
+        assertEquals("Big5", GameSaves.gameCharset("", "traditional-chinese").name());
         assertEquals("windows-1252", GameSaves.gameCharset("", "german").name());
         assertEquals("windows-1252", GameSaves.gameCharset(null, "klingon").name());
     }

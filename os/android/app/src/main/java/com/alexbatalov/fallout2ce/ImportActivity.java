@@ -2,6 +2,7 @@ package com.alexbatalov.fallout2ce;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Typeface;
@@ -64,6 +65,11 @@ public class ImportActivity extends Activity {
     private Runnable afterExport;
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_import);
@@ -98,11 +104,11 @@ public class ImportActivity extends Activity {
         return MODE_SAVES_IMPORT.equals(mode) || MODE_SAVES_EXPORT.equals(mode);
     }
 
-    // The mobile UI's font (PT Mono, in ce.dat which comes with the app).
+    // The mobile UI's font (PT Mono, or Noto Sans TC in a Chinese game).
     private void applyFont(View view) {
         Typeface font;
         try {
-            font = Typeface.createFromAsset(getAssets(), "ce.dat/fonts/PTM55FT.ttf");
+            font = Typeface.createFromAsset(getAssets(), AppLanguage.uiFontAsset(this));
         } catch (RuntimeException e) {
             font = Typeface.MONOSPACE;
         }
@@ -797,6 +803,12 @@ public class ImportActivity extends Activity {
         case "portuguese":
             code = "pt";
             break;
+        case "chinese":
+        case "chs":
+            return "简体中文";
+        case "cht":
+        case "traditional-chinese":
+            return "繁體中文";
         default:
             return language;
         }

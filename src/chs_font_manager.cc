@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "chs_gbk_table.h"
+#include "cjk_charset.h"
 
 #define STB_TRUETYPE_IMPLEMENTATION
 #define STBTT_STATIC
@@ -18,6 +18,7 @@
 #include "db.h"
 #include "debug.h"
 #include "platform_compat.h"
+#include "settings.h"
 #include "text_font.h"
 #include "word_wrap.h"
 
@@ -33,6 +34,8 @@ namespace {
 
     constexpr char kChsConfigPath[] = "fonts\\chs\\font.ini";
     constexpr char kChsFontDir[] = "fonts\\chs\\";
+    constexpr char kCjkConfigPath[] = "fonts\\cjk\\font.ini";
+    constexpr char kCjkFontDir[] = "fonts\\cjk\\";
 
     // Most Chinese distributions of Fallout 2 CE (yahooboby's pack, which is
     // what Chinese players usually drop into the game folder) keep font.ini
@@ -50,8 +53,6 @@ namespace {
     // 0x95 as a (very rare) lead byte, so only treat it as the knob when the
     // following byte cannot be a plausible GBK trail.
     constexpr unsigned char kChsKnob = 0x95;
-    constexpr char32_t kReplacementChar = 0xFFFD;
-
     // The 5x7 knob bitmap from fallout1-ce-chs, kept for pixel parity with the
     // original game's bullet marker.
     constexpr int kKnobWidth = 5;
@@ -94,11 +95,6 @@ namespace {
         0x00,
     };
 
-    enum class ChsEncoding {
-        Gbk,
-        Utf8,
-    };
-
     struct ChsGlyph {
         int width = 0;
         int height = 0;
@@ -118,7 +114,7 @@ namespace {
         int heightOffset = 0;
         int warpMode = 0;
         int baseline = 0;
-        ChsEncoding encoding = ChsEncoding::Gbk;
+        CjkEncoding encoding = CjkEncoding::Gbk;
         stbtt_fontinfo fontInfo = {};
         std::vector<unsigned char> fileBuffer;
         std::unordered_map<char32_t, ChsGlyph> glyphs;
@@ -128,9 +124,25 @@ namespace {
     ChsFontDescriptor* gChsCurrentFont = nullptr;
     int gChsCurrentFontIndex = -1;
     bool gChsActive = false;
-    ChsEncoding gChsEncoding = ChsEncoding::Gbk;
+    CjkEncoding gChsEncoding = CjkEncoding::Gbk;
 
     FontManager gChsFontManager;
+
+    bool languageUsesCjk()
+    {
+        const char* language = settings.system.language.c_str();
+        return compat_stricmp(language, "chinese") == 0
+            || compat_stricmp(language, "chs") == 0
+            || compat_stricmp(language, "cht") == 0
+            || compat_stricmp(language, "traditional-chinese") == 0;
+    }
+
+    bool languageUsesTraditionalChinese()
+    {
+        const char* language = settings.system.language.c_str();
+        return compat_stricmp(language, "cht") == 0
+            || compat_stricmp(language, "traditional-chinese") == 0;
+    }
 
     // --- Forward declarations --------------------------------------------
 
@@ -146,16 +158,6 @@ namespace {
 
     // --- Encoding ---------------------------------------------------------
 
-    bool isGbkLead(unsigned char ch)
-    {
-        return ch >= kChsGbkLeadMin && ch <= kChsGbkLeadMax;
-    }
-
-    bool isGbkTrail(unsigned char ch)
-    {
-        return ch >= kChsGbkTrailMin && ch <= kChsGbkTrailMax && ch != 0x7F;
-    }
-
     int decodeNext(const char* text, char32_t* codepoint)
     {
         if (text == nullptr || *text == '\0') {
@@ -167,36 +169,15 @@ namespace {
         unsigned char b0 = bytes[0];
 
         if (b0 == kChsKnob) {
-            unsigned char b1 = bytes[1];
-            if (b1 == '\0' || b1 < 0x80 || isGbkLead(b1)) {
+            if (cjkCharLength(text, gChsEncoding) == 1) {
                 *codepoint = kChsKnob;
                 return 1;
             }
         }
 
-        if (gChsEncoding == ChsEncoding::Utf8 && b0 >= 0xC0) {
-            int length = b0 >= 0xF0 ? 4 : (b0 >= 0xE0 ? 3 : 2);
-            char32_t cp = b0 & (length == 4 ? 0x07 : (length == 3 ? 0x0F : 0x1F));
-            for (int index = 1; index < length; index++) {
-                if ((bytes[index] & 0xC0) != 0x80) {
-                    *codepoint = kReplacementChar;
-                    return 1;
-                }
-                cp = (cp << 6) | (bytes[index] & 0x3F);
-            }
-            *codepoint = cp;
-            return length;
-        }
-
-        if (gChsEncoding == ChsEncoding::Gbk && isGbkLead(b0) && bytes[1] != '\0' && isGbkTrail(bytes[1])) {
-            char32_t cp = chsGbkToUnicode(b0, bytes[1]);
-            *codepoint = cp != 0 ? cp : kReplacementChar;
-            return 2;
-        }
-
-        // A lone high byte that isn't a valid pair: don't eat the next byte.
-        *codepoint = b0 < 0x80 ? static_cast<char32_t>(b0) : kReplacementChar;
-        return 1;
+        int length = 0;
+        *codepoint = cjkDecodeChar(text, gChsEncoding, &length);
+        return length;
     }
 
     // --- Glyphs -----------------------------------------------------------
@@ -277,15 +258,6 @@ namespace {
 
     // --- Loading ----------------------------------------------------------
 
-    ChsEncoding parseEncoding(const char* name)
-    {
-        if (name != nullptr && (compat_stricmp(name, "utf-8") == 0 || compat_stricmp(name, "utf8") == 0)) {
-            return ChsEncoding::Utf8;
-        }
-        // GBK, GB18030, CP936 and anything unknown all use the GBK table.
-        return ChsEncoding::Gbk;
-    }
-
     bool loadFontData(const char* fileName, std::vector<unsigned char>* out)
     {
         char path[COMPAT_MAX_PATH];
@@ -362,14 +334,21 @@ namespace {
 
         char* encodingName = nullptr;
         configGetString(config, section, "encoding", &encodingName, "GBK");
-        desc->encoding = parseEncoding(encodingName);
+        desc->encoding = compat_stricmp(gChsActiveFontDir, kCjkFontDir) == 0
+            ? (languageUsesTraditionalChinese() ? CjkEncoding::Big5 : CjkEncoding::Gbk)
+            : cjkEncodingFromName(encodingName);
 
         char* fileName = nullptr;
         if (!configGetString(config, section, "fileName", &fileName) || fileName == nullptr || fileName[0] == '\0') {
             return false;
         }
 
-        if (!loadFontData(fileName, &(desc->fileBuffer)) || desc->fileBuffer.empty()) {
+        const char* selectedFile = fileName;
+        if (compat_stricmp(gChsActiveFontDir, kCjkFontDir) == 0) {
+            selectedFile = languageUsesTraditionalChinese() ? "NotoSansTC.ttf" : "NotoSansSC.ttf";
+        }
+
+        if (!loadFontData(selectedFile, &(desc->fileBuffer)) || desc->fileBuffer.empty()) {
             return false;
         }
 
@@ -745,8 +724,10 @@ int chsFontsInit()
 
     gChsActiveFontDir[0] = '\0';
 
+    bool configured = false;
     if (configRead(&config, kChsConfigPath, true)) {
         snprintf(gChsActiveFontDir, sizeof(gChsActiveFontDir), "%s", kChsFontDir);
+        configured = true;
     } else {
         // Retry from a clean state with the flat fonts\ layout.
         configFree(&config);
@@ -755,10 +736,24 @@ int chsFontsInit()
         }
         if (configRead(&config, kChsLegacyConfigPath, true)) {
             snprintf(gChsActiveFontDir, sizeof(gChsActiveFontDir), "%s", kChsLegacyFontDir);
-        } else {
-            configFree(&config);
-            return -1; // No Chinese font pack installed - stock behaviour.
+            configured = true;
         }
+    }
+
+    if (!configured && languageUsesCjk()) {
+        configFree(&config);
+        if (!configInit(&config)) {
+            return -1;
+        }
+        if (configRead(&config, kCjkConfigPath, true)) {
+            snprintf(gChsActiveFontDir, sizeof(gChsActiveFontDir), "%s", kCjkFontDir);
+            configured = true;
+        }
+    }
+
+    if (!configured) {
+        configFree(&config);
+        return -1; // No Chinese font pack installed - stock behaviour.
     }
 
     int firstFont = -1;
@@ -802,7 +797,7 @@ int chsFontsInit()
 
     gChsActive = true;
     debugPrint("CHS: Chinese TrueType fonts enabled (encoding %s, dir %s)\n",
-        gChsEncoding == ChsEncoding::Utf8 ? "UTF-8" : "GBK",
+        gChsEncoding == CjkEncoding::Utf8 ? "UTF-8" : (gChsEncoding == CjkEncoding::Big5 ? "Big5" : "GBK"),
         gChsActiveFontDir);
     return 0;
 }
@@ -819,6 +814,16 @@ void chsFontsExit()
 bool chsFontsActive()
 {
     return gChsActive;
+}
+
+bool chsFontsTraditional()
+{
+    return gChsActive && gChsEncoding == CjkEncoding::Big5;
+}
+
+const char* chsFontEncodingName()
+{
+    return gChsEncoding == CjkEncoding::Big5 ? "Big5" : (gChsEncoding == CjkEncoding::Utf8 ? "UTF-8" : "GBK");
 }
 
 int chsCharLength(const char* text)
@@ -862,38 +867,7 @@ std::u32string chsDecodeString(const char* text)
 
 std::string chsEncodeString(const std::u32string& text)
 {
-    std::string result;
-    for (char32_t cp : text) {
-        if (gChsEncoding == ChsEncoding::Utf8) {
-            if (cp < 0x80) {
-                result.push_back(static_cast<char>(cp));
-            } else if (cp < 0x800) {
-                result.push_back(static_cast<char>(0xC0 | (cp >> 6)));
-                result.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-            } else if (cp < 0x10000) {
-                result.push_back(static_cast<char>(0xE0 | (cp >> 12)));
-                result.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-                result.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-            } else {
-                result.push_back(static_cast<char>(0xF0 | (cp >> 18)));
-                result.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
-                result.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
-                result.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
-            }
-            continue;
-        }
-
-        if (cp < 0x80) {
-            result.push_back(static_cast<char>(cp));
-            continue;
-        }
-        uint16_t gbk = chsUnicodeToGbk(cp);
-        if (gbk != 0) {
-            result.push_back(static_cast<char>(gbk >> 8));
-            result.push_back(static_cast<char>(gbk & 0xFF));
-        }
-    }
-    return result;
+    return cjkEncodeString(text, gChsEncoding);
 }
 
 size_t chsBuildLine(const char* text, int maxWidth, char* out, size_t outSize)

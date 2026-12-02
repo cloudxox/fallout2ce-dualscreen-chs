@@ -190,7 +190,9 @@ namespace {
         ui.panel(body);
 
         MuiRect controls = { body.x + ui.dp(6), body.y + ui.dp(5), ui.dp(100), ui.dp(32) };
-        if (ui.button("automap.elevation", controls, U"LEVEL " + muiDecodeUtf8(std::to_string(elevation + 1).c_str()))) {
+        std::u32string level = muiDecodeGameText(muiText(1182, "LEVEL")) + U" "
+            + muiDecodeUtf8(std::to_string(elevation + 1).c_str());
+        if (ui.button("automap.elevation", controls, level)) {
             // Only elevations actually saved by the engine are browsable.
             std::vector<int> available { gElevation };
             for (const auto& location : pipboyGetAutomaps())

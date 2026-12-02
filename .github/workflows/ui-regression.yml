@@ -57,7 +57,7 @@ jobs:
           ctest --test-dir build-desktop -R "^mod_list_test$" --output-on-failure
 
       - name: Render and compare
-        run: tools/mui_preview/regress.sh build-desktop preview
+        run: bash tools/mui_preview/regress.sh build-desktop preview
 
       - name: Upload renders and diffs
         if: always()

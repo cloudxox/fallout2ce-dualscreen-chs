@@ -1,6 +1,7 @@
 package com.alexbatalov.fallout2ce;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -49,6 +50,11 @@ public class SetupGuideActivity extends Activity {
     private Button next;
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         game = getExternalFilesDir(null);
@@ -57,7 +63,7 @@ public class SetupGuideActivity extends Activity {
         page = savedInstanceState != null ? savedInstanceState.getInt(STATE_PAGE) : PAGE_FILES;
 
         try {
-            font = Typeface.createFromAsset(getAssets(), "ce.dat/fonts/PTM55FT.ttf");
+            font = Typeface.createFromAsset(getAssets(), AppLanguage.uiFontAsset(this));
         } catch (RuntimeException e) {
             font = Typeface.MONOSPACE;
         }
