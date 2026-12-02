@@ -36,7 +36,7 @@ final class AppLanguage {
     }
 
     static Context wrap(Context base) {
-        String language = "english";
+        String language = null;
         File game = base.getExternalFilesDir(null);
         if (game != null) {
             File config = new File(game, GameFiles.CONFIG);
@@ -52,6 +52,9 @@ final class AppLanguage {
             }
         }
 
+        if (language == null) {
+            return base;
+        }
         String tag = tagForGameLanguage(language);
         if (tag.isEmpty()) {
             return base;
