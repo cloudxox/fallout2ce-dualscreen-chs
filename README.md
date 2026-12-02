@@ -95,14 +95,14 @@ The engine supports both scripts used by Fallout 2 translations, adapted from [f
 - The bottom-screen UI decodes game text with the same charset and rasterizes Chinese glyphs on demand from the same TTF.
 - The native import, setup, save and mod screens follow the game language: English, Simplified Chinese or Traditional Chinese.
 
-For Chinese games, a bundled Noto Sans TC fallback makes both scripts readable without copying a second font into every game folder. An external pack still takes precedence:
+For Chinese games, bundled Noto Sans TC/SC fallbacks make both scripts readable without copying a second font into every game folder. An external pack still takes precedence:
 
 1. Copy [`extras/chs/font.ini`](extras/chs/font.ini) to `<your game data>/fonts/chs/font.ini`.
 2. Put a Chinese TrueType font (`.ttf`/`.ttc` with TrueType outlines — `simhei.ttf`, `simsun.ttc`, `msyh.ttc`, Source Han Sans, …) in the same folder as `chs.ttf`, or edit `fileName` in the ini (absolute paths work too).
 3. Put your translation's `text/` folder in the game data dir and set `[system] language=chinese` for GBK or `cht` for Big5 in `fallout2.cfg`, then restart.
 4. Set `encoding=Big5` in the external `font.ini` for Traditional Chinese.
 
-Line density in the inventory / character sheet / save slots is controlled by `lineSpacing` and `heightOffset` in `font.ini` instead of the hard-coded pixel constants used by the original fork. The built-in Noto Sans TC font is distributed under the SIL Open Font License 1.1; its license is shown in Settings → About.
+Line density in the inventory / character sheet / save slots is controlled by `lineSpacing` and `heightOffset` in `font.ini` instead of the hard-coded pixel constants used by the original fork. The built-in Noto Sans TC/SC fonts are distributed under the SIL Open Font License 1.1; their license is shown in Settings → About.
 
 ## Known limitations
 
@@ -123,7 +123,7 @@ A release build is signed with your own key: point the Gradle property `fallout2
 
 ## License
 
-The engine is under the [Sustainable Use License](LICENSE.md), as upstream: free, non-commercial distribution only, with the license and notices kept. Third-party components: SDL 2, zlib, LodePNG (zlib license), libarchive (BSD), liblzma from XZ Utils (0BSD), stb (MIT / public domain), fpattern, PT Mono and Noto Sans TC fonts (SIL OFL 1.1). The app shows all of them in Settings → About.
+The engine is under the [Sustainable Use License](LICENSE.md), as upstream: free, non-commercial distribution only, with the license and notices kept. Third-party components: SDL 2, zlib, LodePNG (zlib license), libarchive (BSD), liblzma from XZ Utils (0BSD), stb (MIT / public domain), fpattern, PT Mono and Noto Sans TC/SC fonts (SIL OFL 1.1). The app shows all of them in Settings → About.
 
 Credits: Alexander Batalov and the Fallout 2 CE contributors for the engine; Ocherk for the controller A / R3 world-click fix and its touch gesture tests; the sfall, RPU and Inventory Filter authors, whose features are reimplemented here by their behavior (no code taken).
 

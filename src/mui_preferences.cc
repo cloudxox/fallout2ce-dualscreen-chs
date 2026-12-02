@@ -171,7 +171,7 @@ namespace {
         { "stb_truetype, stb_vorbis - MIT / Public Domain", "licenses\\stb.txt" },
         { "fpattern", "licenses\\fpattern.txt" },
         { "PT Mono - SIL Open Font License 1.1", "fonts\\OFL.txt" },
-        { "Noto Sans TC - SIL Open Font License 1.1", "fonts\\cjk\\OFL.txt" },
+        { "Noto Sans TC / SC - SIL Open Font License 1.1", "fonts\\cjk\\OFL-SC.txt" },
     };
 
 #ifndef FALLOUT_APP_VERSION

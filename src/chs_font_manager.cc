@@ -343,7 +343,12 @@ namespace {
             return false;
         }
 
-        if (!loadFontData(fileName, &(desc->fileBuffer)) || desc->fileBuffer.empty()) {
+        const char* selectedFile = fileName;
+        if (compat_stricmp(gChsActiveFontDir, kCjkFontDir) == 0) {
+            selectedFile = languageUsesTraditionalChinese() ? "NotoSansTC.ttf" : "NotoSansSC.ttf";
+        }
+
+        if (!loadFontData(selectedFile, &(desc->fileBuffer)) || desc->fileBuffer.empty()) {
             return false;
         }
 
