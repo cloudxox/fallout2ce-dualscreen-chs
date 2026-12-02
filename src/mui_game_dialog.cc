@@ -468,10 +468,10 @@ namespace {
                 float thumbY = inner.y + (inner.h - thumbHeight) * offset / (height - inner.h);
                 muiFillRoundRect({ inner.right() - ui.dp(3.0f), thumbY, ui.dp(3.0f), thumbHeight }, ui.dp(1.5f), theme.accent);
             }
-            if (ui.button("talk.more.back", { buttons.x, buttons.y, buttons.w * 0.48f, buttons.h }, U"Back")) {
+            if (ui.button("talk.more.back", { buttons.x, buttons.y, buttons.w * 0.48f, buttons.h }, muiDecodeGameText(muiText(1122, "Back")))) {
                 moreOption = -1;
             }
-            if (ui.button("talk.more.choose", { buttons.centerX(), buttons.y, buttons.w * 0.48f, buttons.h }, U"Choose")) {
+            if (ui.button("talk.more.choose", { buttons.centerX(), buttons.y, buttons.w * 0.48f, buttons.h }, muiDecodeGameText(muiText(1187, "Choose")))) {
                 gameDialogChooseOption(moreOption);
                 moreOption = -1;
             }

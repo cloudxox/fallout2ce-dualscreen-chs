@@ -684,7 +684,8 @@ namespace {
         muiDrawTextAligned(name, title, nameSize, theme.text, MuiAlign::Center, MuiAlign::Center);
 
         MuiRect listButton = { content.right() - ui.dp(110), content.y, ui.dp(110), ui.dp(44) };
-        if (ui.button("townmap.list", listButton, listOpen ? U"MAP" : U"AREAS")) listOpen = !listOpen;
+        std::u32string listLabel = muiDecodeGameText(muiText(listOpen ? 1185 : 1186, listOpen ? "MAP" : "AREAS"));
+        if (ui.button("townmap.list", listButton, listLabel)) listOpen = !listOpen;
         if (listOpen) {
             MuiRect panel = { content.x, title.bottom() + ui.dp(8), content.w, content.bottom() - title.bottom() - ui.dp(8) };
             ui.panel(panel);

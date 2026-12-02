@@ -1526,13 +1526,14 @@ namespace {
                 muiDrawTexture(texture, muiFitRect(map, float(previewWidth), float(previewHeight)));
             muiStrokeRoundRect(map, 0, ui.dp(1), theme.accent);
             MuiRect info = { map.right() + ui.dp(4), thumb.y, thumb.right() - map.right() - ui.dp(4), thumb.h };
-            std::u32string label = edited.dashboardLayout == 1 ? U"MAP FIRST" : edited.dashboardLayout == 2 ? U"TWO COLUMNS"
-                                                                                                            : U"CLASSIC";
-            if (edited.bottomTheme == 2) label = U"PIP-BOY 2000";
+            int layoutLabel = edited.dashboardLayout == 1 ? 922 : (edited.dashboardLayout == 2 ? 923 : 921);
+            std::u32string label = muiDecodeGameText(muiText(layoutLabel, layoutLabel == 922 ? "MAP FIRST" : (layoutLabel == 923 ? "TWO COLUMNS" : "CLASSIC")));
+            if (edited.bottomTheme == 2) label = muiDecodeGameText(muiText(963, "PIP-BOY 2000"));
             muiDrawText(label, info.x, info.y, muiFitTextSize(label, info.w, ui.dp(10), ui.dp(6)), theme.accent);
-            muiDrawText(U"HP 42/60", info.x, info.y + ui.dp(18), muiFitTextSize(U"HP 42/60", info.w, ui.dp(10), ui.dp(6)), theme.text);
-            std::u32string talk = edited.dialogueLayout == 0 ? U"DIALOGUE: TOP" : edited.dialogueLayout == 1 ? U"DIALOGUE: SPLIT"
-                                                                                                             : U"DIALOGUE: MIRROR";
+            std::u32string hp = muiDecodeGameText(muiText(1191, "HP 42/60"));
+            muiDrawText(hp, info.x, info.y + ui.dp(18), muiFitTextSize(hp, info.w, ui.dp(10), ui.dp(6)), theme.text);
+            int talkLabel = edited.dialogueLayout == 0 ? 1188 : (edited.dialogueLayout == 1 ? 1189 : 1190);
+            std::u32string talk = muiDecodeGameText(muiText(talkLabel, talkLabel == 1188 ? "DIALOGUE: TOP" : (talkLabel == 1189 ? "DIALOGUE: SPLIT" : "DIALOGUE: MIRROR")));
             muiDrawText(talk, info.x, info.y + ui.dp(36), muiFitTextSize(talk, info.w, ui.dp(9), ui.dp(6)), theme.text);
             y += previewSpace;
         }

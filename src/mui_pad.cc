@@ -319,7 +319,7 @@ namespace {
                 }
             }
 
-            if (ui.button("quickuse.cancel", { cx - ui.dp(60.0f), cy + radius * 0.35f, ui.dp(120.0f), ui.dp(36.0f) }, U"CANCEL")) {
+            if (ui.button("quickuse.cancel", { cx - ui.dp(60.0f), cy + radius * 0.35f, ui.dp(120.0f), ui.dp(36.0f) }, muiDecodeGameText(muiText(122, "CANCEL")))) {
                 finished = true;
             }
         }
