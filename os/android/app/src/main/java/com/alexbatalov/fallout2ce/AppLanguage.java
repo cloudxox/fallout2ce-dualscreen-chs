@@ -66,9 +66,17 @@ final class AppLanguage {
     }
 
     static String uiFontAsset(Context context) {
-        String language = context.getResources().getConfiguration().getLocales().get(0).getLanguage();
-        return "zh".equals(language)
-            ? "ce.dat/fonts/cjk/NotoSansTC.ttf"
-            : "ce.dat/fonts/PTM55FT.ttf";
+        String tag = context.getResources().getConfiguration().getLocales().get(0).toLanguageTag();
+        return uiFontAssetForLanguageTag(tag);
+    }
+
+    static String uiFontAssetForLanguageTag(String tag) {
+        if (tag.startsWith("zh-TW") || tag.startsWith("zh-HK") || tag.startsWith("zh-MO")) {
+            return "ce.dat/fonts/cjk/NotoSansTC.ttf";
+        }
+        if (tag.startsWith("zh")) {
+            return "ce.dat/fonts/cjk/NotoSansSC.ttf";
+        }
+        return "ce.dat/fonts/PTM55FT.ttf";
     }
 }

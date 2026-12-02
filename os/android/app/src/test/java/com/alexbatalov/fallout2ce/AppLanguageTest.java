@@ -15,4 +15,12 @@ public class AppLanguageTest {
         assertEquals("ru", AppLanguage.tagForGameLanguage("russian"));
         assertEquals("", AppLanguage.tagForGameLanguage("klingon"));
     }
+
+    @Test
+    public void uiFontUsesTheMatchingScript() {
+        assertEquals("ce.dat/fonts/cjk/NotoSansSC.ttf", AppLanguage.uiFontAssetForLanguageTag("zh-CN"));
+        assertEquals("ce.dat/fonts/cjk/NotoSansTC.ttf", AppLanguage.uiFontAssetForLanguageTag("zh-TW"));
+        assertEquals("ce.dat/fonts/cjk/NotoSansTC.ttf", AppLanguage.uiFontAssetForLanguageTag("zh-HK"));
+        assertEquals("ce.dat/fonts/PTM55FT.ttf", AppLanguage.uiFontAssetForLanguageTag("en"));
+    }
 }
