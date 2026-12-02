@@ -830,6 +830,7 @@ namespace {
     // CE/CHS: no single-byte table - decoding goes through the GBK/UTF-8
     // helpers in chs_font_manager.cc instead.
     const Charset kChinese = { "GBK", nullptr, Alphabet::Chinese };
+    const Charset kTraditionalChinese = { "Big5", nullptr, Alphabet::Chinese };
 
     // Languages by the game's name of them (`[system] language`, the folder
     // in `text`) and the device's (ISO 639-1); those not here are Western.
@@ -861,6 +862,8 @@ namespace {
         { "estonian", "et", &kBaltic },
         { "chinese", "zh", &kChinese },
         { "chs", "zh", &kChinese },
+        { "cht", "zh", &kTraditionalChinese },
+        { "traditional-chinese", "zh", &kTraditionalChinese },
     };
 
     // Letters of an alphabet drawn as Latin ones in its fonts (by the
@@ -1022,10 +1025,12 @@ void gameCharsetInit()
     // CE/CHS: the Chinese TrueType font manager owns decoding in this mode;
     // the AAF glyph heuristics below only apply to single-byte translations.
     if (chsFontsActive()) {
-        gCharset = &kChinese;
+        gCharset = chsFontsTraditional() ? &kTraditionalChinese : &kChinese;
         gTextsInLanguage = true;
-        gUiLanguage = "chinese";
-        debugPrint("Game texts: GBK/UTF-8 (Chinese font manager), mobile UI in %s\n", gUiLanguage.c_str());
+        gUiLanguage = chsFontsTraditional() ? "cht" : "chinese";
+        debugPrint("Game texts: %s (CJK font manager), mobile UI in %s\n",
+            chsFontEncodingName(),
+            gUiLanguage.c_str());
         return;
     }
 

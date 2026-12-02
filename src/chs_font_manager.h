@@ -1,7 +1,7 @@
 #ifndef FALLOUT_CHS_FONT_MANAGER_H_
 #define FALLOUT_CHS_FONT_MANAGER_H_
 
-// Chinese (GBK) TrueType font support.
+// Chinese (GBK and Big5) TrueType font support.
 //
 // Ported from yurikaka/fallout1-ce-chs (which itself is based on
 // sonilyan/fallout2-ce's truetype-support branch) and adapted to this fork's
@@ -14,8 +14,8 @@
 //   * The font manager installs a CJK-aware wordWrapProc (see word_wrap.cc),
 //     because the original one walks single bytes and happily splits a GBK
 //     double-byte character in half.
-//   * Game text is assumed to be GBK (the encoding used by the Chinese
-//     Fallout translations). UTF-8 is also accepted via font.ini.
+//   * Game text is GBK for Simplified Chinese and Big5 for Traditional
+//     Chinese translations. UTF-8 is also accepted via font.ini.
 //
 // Activation is purely data-driven, exactly like the source fork: if
 // `fonts/chs/font.ini` and the TTF it points at are present in the game's
@@ -35,11 +35,13 @@ namespace fallout {
 int chsFontsInit();
 void chsFontsExit();
 bool chsFontsActive();
+bool chsFontsTraditional();
+const char* chsFontEncodingName();
 
 // --- Encoding -------------------------------------------------------------
 
 // Number of bytes making up the next character: 1 for ASCII / the 0x95 knob,
-// 2 for a GBK double-byte character (2..4 for UTF-8 when configured).
+// 2 for a GBK/Big5 double-byte character (2..4 for UTF-8 when configured).
 int chsCharLength(const char* text);
 
 // Unicode codepoint of the next character. 0xFFFD when the bytes cannot be

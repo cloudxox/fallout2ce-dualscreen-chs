@@ -36,7 +36,14 @@ jobs:
       - name: clang-format
         run: |
           clang-format --version
-          find src -type f \( -name \*.cc -o -name \*.h \) | xargs clang-format --dry-run --Werror
+          find src -type f \( -name \*.cc -o -name \*.h \) ! -path 'src/platform/git_version.h' | xargs clang-format --dry-run --Werror
+
+      - name: CJK charset tests
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -Isrc \
+            tests/cjk_charset_test.cc src/cjk_charset.cc \
+            -o /tmp/cjk_charset_test
+          /tmp/cjk_charset_test
 
   android:
     name: Android APK (arm64)
@@ -92,6 +99,11 @@ jobs:
           fi
 
       # The phone build: optimized native code, what is played and tested.
+      - name: Unit tests
+        run: |
+          cd os/android
+          ./gradlew --no-daemon testPhoneUnitTest
+
       - name: Build APK
         run: |
           cd os/android

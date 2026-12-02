@@ -1,5 +1,6 @@
 package com.alexbatalov.fallout2ce;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -24,6 +25,11 @@ public class MainActivity extends SDLActivity {
     private boolean noExit = false;
     // The second screen of a dual-screen device (null on the import path).
     private BottomScreen bottomScreen;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
